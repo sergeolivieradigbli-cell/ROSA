@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rosa — laboratoire de l'eau atmosphérique solaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+<style>
+  :root{
+    --sable:#F3E9D6; --paper:#FBF6EC; --card:#FFFFFF;
+    --eau:#0E8C93; --eau-bright:#16B6BE; --eau-soft:#E2F2F1;
+    --soleil:#F2A20C; --soleil-deep:#C97E00; --soleil-soft:#FCEBCB;
+    --ciel:#3E7CA6; --ciel-soft:#DCEAF2;
+    --nuit:#122A33; --nuit2:#1B3A45;
+    --text:#122A33; --muted:#5C7178; --line:#E7DDC8;
+    --display:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;scroll-behavior:smooth}
+  body{font-family:var(--body);color:var(--text);background:var(--paper);-webkit-font-smoothing:antialiased}
+  .container{max-width:1180px;margin:0 auto;padding:0 20px}
+  h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.015em}
+  a{color:inherit;text-decoration:none}
+
+  .nav{position:sticky;top:0;z-index:100;background:rgba(251,246,236,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:700;font-size:21px}
+  .brand .mk{width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,var(--eau-bright),var(--eau));display:grid;place-items:center;color:#fff}
+  .brand span b{color:var(--eau)}
+  .nlinks{display:none;align-items:center;gap:24px}
+  .nlinks a{font-size:14px;font-weight:600;color:#33505a}.nlinks a:hover{color:var(--nuit)}
+  .ncta{border:0;cursor:pointer;font-family:var(--body);font-weight:600;font-size:14px;background:var(--eau);color:#fff;padding:9px 16px;border-radius:10px}
+  .burger{border:0;background:transparent;cursor:pointer;color:var(--nuit);display:flex;padding:6px}
+  .mob{background:#fff;border-bottom:1px solid var(--line)}.mob a{display:block;padding:13px 20px;font-weight:600;color:#33505a;border-top:1px solid var(--line)}
+  @media(min-width:920px){.nlinks{display:flex}.burger{display:none}}
+
+  .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#CFE3F0 0%,#E7EDDF 52%,var(--paper) 100%)}
+  .hero-in{position:relative;padding:54px 0 58px}
+  .hbadge{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#0c5d63;background:rgba(22,182,190,.14);border:1px solid rgba(22,182,190,.4);padding:7px 13px;border-radius:999px;width:fit-content}
+  .hero h1{font-size:54px;line-height:1.03;margin:18px 0 0;max-width:14ch;color:var(--nuit)}
+  .hero h1 b{font-weight:800;color:var(--soleil-deep)} .hero h1 em{font-style:normal;color:var(--eau)}
+  .hsub{font-size:18px;line-height:1.55;color:#2c4751;max-width:560px;margin:16px 0 0}
+  .hctas{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+  .btn{border:0;cursor:pointer;font-family:var(--display);font-weight:600;font-size:16px;padding:14px 22px;border-radius:13px;display:inline-flex;align-items:center;gap:9px}
+  .btn-eau{background:var(--eau);color:#fff;box-shadow:0 14px 26px -12px rgba(14,140,147,.7)}
+  .btn-ghost{background:transparent;color:var(--nuit);border:1.5px solid rgba(18,42,51,.25)}
+  .btn-white{background:#fff;color:var(--nuit)}
+  .heroart{margin:24px auto 0;width:100%;max-width:560px;display:block}
+
+  .stats{background:var(--nuit);color:#fff}
+  .stats-g{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(255,255,255,.1)}
+  .stat{background:var(--nuit);padding:22px 18px;text-align:center}
+  .stat .n{font-family:var(--display);font-weight:700;font-size:32px;line-height:1}.stat .n small{font-size:15px;color:var(--eau-bright)}
+  .stat .l{font-size:12px;color:#9fb9bf;margin-top:7px}
+  @media(min-width:760px){.stats-g{grid-template-columns:repeat(4,1fr)}.stat .n{font-size:38px}}
+
+  .section{padding:62px 0}
+  .section.sand{background:var(--sable)} .section.dark{background:var(--nuit);color:#fff}
+  .eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--eau);margin:0 0 12px;text-align:center}
+  .section.dark .eyebrow{color:var(--eau-bright)}
+  .shead{max-width:720px;margin:0 auto 38px;text-align:center}
+  .shead h2{font-size:36px;line-height:1.1;color:var(--nuit)} .section.dark .shead h2{color:#fff}
+  .shead p{color:var(--muted);font-size:17px;line-height:1.55;margin:14px 0 0} .section.dark .shead p{color:#a9c4cb}
+
+  .pg{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:680px){.pg{grid-template-columns:repeat(3,1fr)}}
+  .pc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+  .pc .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;margin-bottom:15px}
+  .pc h3{font-size:18px;color:var(--nuit);margin-bottom:8px} .pc p{font-size:14px;color:var(--muted);line-height:1.5;margin:0}
+
+  .fg{display:grid;grid-template-columns:1fr;gap:18px}@media(min-width:680px){.fg{grid-template-columns:repeat(2,1fr)}}
+  .fc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;gap:16px;align-items:flex-start}
+  .fc .fi{width:50px;height:50px;border-radius:14px;flex:none;display:grid;place-items:center}
+  .fc h3{font-size:19px;color:var(--nuit);margin-bottom:6px} .fc p{font-size:14.5px;color:var(--muted);line-height:1.55;margin:0}
+
+  .cyc{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:860px){.cyc{grid-template-columns:repeat(4,1fr)}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 20px}
+  .step .num{font-family:var(--mono);font-weight:600;font-size:13px;color:var(--eau)}
+  .step .si{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin:12px 0}
+  .step h3{font-size:17px;color:var(--nuit);margin-bottom:7px} .step p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+  .step.night .si{background:var(--nuit);color:#cfe7e4} .step.sun .si{background:var(--soleil-soft);color:var(--soleil-deep)}
+  .step.vap .si{background:var(--ciel-soft);color:var(--ciel)} .step.water .si{background:var(--eau-soft);color:var(--eau)}
+
+  .lab-top{display:grid;grid-template-columns:1fr;gap:20px}
+  @media(min-width:920px){.lab-top{grid-template-columns:370px 1fr}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .preset{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:600;color:#33505a;cursor:pointer}
+  .preset.on{background:var(--eau);color:#fff;border-color:var(--eau)}
+  .sl{margin-top:16px}
+  .sl .top{display:flex;justify-content:space-between;align-items:baseline}
+  .sl .nm{font-weight:600;font-size:13.5px;color:var(--nuit)}
+  .sl .vv{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--eau)}
+  .sl input[type=range]{width:100%;accent-color:var(--eau);margin-top:7px}
+  .reset{margin-top:18px;width:100%;border:1px solid var(--line);background:var(--paper);border-radius:11px;padding:10px;font-weight:600;color:#33505a;cursor:pointer}
+
+  .mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start}
+  @media(min-width:560px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+  .m{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px}
+  .m .ml{font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.25}
+  .m .mv{font-family:var(--mono);font-weight:700;font-size:23px;color:var(--nuit);margin-top:6px;line-height:1.05}
+  .m .mv small{font-size:12px;color:var(--muted);font-weight:500}
+  .m.hi{background:linear-gradient(150deg,var(--eau),#0c757b);border-color:transparent}
+  .m.hi .ml{color:#bfeae8} .m.hi .mv{color:#fff}
+  .m.sun{background:linear-gradient(150deg,var(--soleil),var(--soleil-deep));border-color:transparent}
+  .m.sun .ml{color:#fff5e0} .m.sun .mv{color:#fff}
+
+  .charts{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}
+  @media(min-width:680px){.charts{grid-template-columns:repeat(2,1fr)}}
+  .chart{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
+  .chart h4{font-family:var(--display);font-size:15px;margin:0 0 2px;color:var(--nuit)}
+  .chart .csub{font-size:12px;color:var(--muted);margin:0 0 10px}
+  .lab-note{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.5;text-align:center;max-width:760px;margin-left:auto;margin-right:auto}
+
+  .calc{display:grid;grid-template-columns:1fr;gap:22px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
+  @media(min-width:840px){.calc{grid-template-columns:320px 1fr}}
+  .outg{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start}
+
+  .specs{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .srow{display:flex;justify-content:space-between;gap:16px;padding:15px 20px;border-top:1px solid var(--line);font-size:14.5px}.srow:first-child{border-top:0}
+  .srow .k{color:var(--muted)} .srow .val{font-family:var(--mono);font-weight:600;color:var(--nuit);text-align:right}
+
+  .ig{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:680px){.ig{grid-template-columns:repeat(2,1fr)}}@media(min-width:980px){.ig{grid-template-columns:repeat(4,1fr)}}
+  .iv{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 18px}
+  .iv .ii{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;margin-bottom:13px}
+  .iv h3{font-size:16px;color:var(--nuit);margin-bottom:7px} .iv p{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0}
+
+  .cta{background:linear-gradient(135deg,var(--nuit),var(--nuit2));color:#fff;text-align:center;padding:62px 0}
+  .cta h2{font-size:34px;color:#fff} .cta p{color:#bcd2d6;font-size:17px;line-height:1.55;max-width:540px;margin:14px auto 26px}
+  .cta-b{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .footer{background:#0C1E24;color:#90a8ae;padding:32px 0}
+  .foot-in{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+  .foot-note{font-size:12px;max-width:430px;line-height:1.5}
+
+  @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
+  @keyframes drop{0%{transform:translateY(0);opacity:0}10%{opacity:1}80%{opacity:1}100%{transform:translateY(34px);opacity:0}}
+  @keyframes fillj{0%,100%{height:0}45%,70%{height:30px}}
+  @keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+  .hum{animation:rise 3.2s ease-in infinite}.dropp{animation:drop 2.2s ease-in infinite}.sunc{transform-origin:center;animation:pulse 3.5s ease-in-out infinite}
+
+  @media(max-width:560px){.hero h1{font-size:36px}.shead h2{font-size:27px}.cta h2{font-size:25px}.stat .n{font-size:28px}}
+  @media (prefers-reduced-motion: reduce){*{animation:none !important}}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--eau);outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="env,react">
+const {useState} = React;
+
+/* ============ MODÈLE PHYSIQUE (calibré sur l'unité de référence) ============ */
+const C={UMAX:0.40,K:0.18,N:3,RECOVERY:0.87,H_DES:2800,CP_MOF:1.0,ETA_COLL:0.5,ETA_PV:0.18,
+         ELEC_PER_L:0.05,REF_YIELD:32,REF_COST_USD_L:0.16,CAPEX:9833,USD_FCFA:600,EXERGIE:3.19};
+const psat=T=>0.6108*Math.exp(17.27*T/(T+237.3));
+const uptake=RH=>{const r=RH/100;return C.UMAX*Math.pow(r,C.N)/(Math.pow(C.K,C.N)+Math.pow(r,C.N));};
+const absHum=(T,RH)=>RH/100*psat(T)*1000*18.016/(8.314*(T+273.15));
+function model(p){
+  const u=uptake(p.RH), y=p.mof*u*p.cycles*C.RECOVERY;
+  const e_des=y*C.H_DES/3600, e_sens=p.mof*C.CP_MOF*Math.max(0,p.tregen-p.T)*p.cycles/3600;
+  const e_th=e_des+e_sens, e_el=C.ELEC_PER_L*y, e_tot=e_th+e_el;
+  const dispo=p.irr*C.ETA_COLL, coll=e_th/dispo, pv=e_el/p.irr;
+  const cost=C.REF_COST_USD_L*C.REF_YIELD/Math.max(y,0.1);
+  return {u,y,e_des,e_sens,e_th,e_el,e_tot,coll,pv,cost,ah:absHum(p.T,p.RH),people:y/2.1,
+          solreq:e_tot, soldispo:coll*dispo};
+}
+const REF={T:30,RH:40,irr:6.0,mof:50,cycles:2,tregen:65};
+const fmt=(n,d=0)=>{const f=Math.pow(10,d);return (Math.round(n*f)/f).toLocaleString("fr-FR");};
+
+/* ============ icônes ============ */
+function Icon({name,size=22,stroke=2}){
+  const p={width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:stroke,strokeLinecap:"round",strokeLinejoin:"round"};
+  switch(name){
+    case "drop":return <svg {...p}><path d="M12 3s6 6.6 6 11a6 6 0 01-12 0c0-4.4 6-11 6-11z"/></svg>;
+    case "sun":return <svg {...p}><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg>;
+    case "moon":return <svg {...p}><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z"/></svg>;
+    case "vapor":return <svg {...p}><path d="M6 8a3 3 0 113 5h7"/><path d="M5 13h9a3 3 0 11-2.5 4.7"/></svg>;
+    case "mol":return <svg {...p}><circle cx="6" cy="7" r="2"/><circle cx="18" cy="9" r="2"/><circle cx="9" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M7.7 8.4l5.6 7M16.3 10.4L10.6 16M16 9.2L9.6 8M16.2 15.4l-5.6.2"/></svg>;
+    case "truck":return <svg {...p}><path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>;
+    case "leaf":return <svg {...p}><path d="M5 19c0-8 6-13 14-13 0 8-6 13-14 13z"/><path d="M5 19c3-4 6-6 10-7"/></svg>;
+    case "users":return <svg {...p}><circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0111 0"/><path d="M16 5.2a3 3 0 010 5.6M21 20a5.5 5.5 0 00-4-5.3"/></svg>;
+    case "heart":return <svg {...p}><path d="M12 20s-7-4.3-7-9.5A4 4 0 0112 7a4 4 0 017 3.5C19 15.7 12 20 12 20z"/></svg>;
+    case "well":return <svg {...p}><path d="M4 9l8-4 8 4M6 9v11M18 9v11M6 20h12M9 9v11M15 9v11"/></svg>;
+    case "sea":return <svg {...p}><path d="M3 14c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2"/></svg>;
+    case "menu":return <svg {...p}><path d="M4 7h16M4 12h16M4 17h16"/></svg>;
+    case "chev":return <svg {...p}><path d="M9 6l6 6-6 6"/></svg>;
+    case "gauge":return <svg {...p}><path d="M4 18a8 8 0 0116 0"/><path d="M12 18l4-5"/></svg>;
+    default:return null;
+  }
+}
+
+/* ============ graphiques SVG ============ */
+function LineChart({data,cur,unit}){
+  const W=340,H=190,pl=36,pr=12,pt=14,pb=26;
+  const ys=data.map(d=>d.y); const ymax=Math.max(...ys)*1.12||1;
+  const X=x=>pl+x/100*(W-pl-pr);
+  const Y=y=>H-pb-y/ymax*(H-pt-pb);
+  const path=data.map(d=>X(d.x)+","+Y(d.y)).join(" ");
+  const area=`${X(0)},${H-pb} ${path} ${X(100)},${H-pb}`;
+  return <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto"}}>
+    {[0,.25,.5,.75,1].map((t,i)=>{const yy=H-pb-t*(H-pt-pb);return <g key={i}>
+      <line x1={pl} y1={yy} x2={W-pr} y2={yy} stroke="#EEE6D4" strokeWidth="1"/>
+      <text x={pl-6} y={yy+3} textAnchor="end" fontFamily="IBM Plex Mono" fontSize="9" fill="#9aa6a0">{Math.round(ymax*t)}</text>
+    </g>;})}
+    {[0,25,50,75,100].map(x=><text key={x} x={X(x)} y={H-9} textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="9" fill="#9aa6a0">{x}</text>)}
+    <polygon points={area} fill="#16B6BE" opacity=".12"/>
+    <polyline points={path} fill="none" stroke="#0E8C93" strokeWidth="2.4"/>
+    {cur && <g><line x1={X(cur.x)} y1={pt} x2={X(cur.x)} y2={H-pb} stroke="#F2A20C" strokeWidth="1.4" strokeDasharray="3 3"/>
+      <circle cx={X(cur.x)} cy={Y(cur.y)} r="5" fill="#F2A20C" stroke="#fff" strokeWidth="2"/>
+      <text x={X(cur.x)} y={Y(cur.y)-10} textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="11" fontWeight="700" fill="#C97E00">{fmt(cur.y,1)}{unit}</text></g>}
+  </svg>;
+}
+function BarChart({bars,unit}){
+  const W=340,H=190,pl=36,pr=12,pt=16,pb=34;
+  const max=Math.max(...bars.map(b=>b.value))*1.18||1;
+  const n=bars.length, slot=(W-pl-pr)/n, bw=Math.min(46,slot*0.56);
+  const Y=v=>H-pb-v/max*(H-pt-pb);
+  return <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto"}}>
+    {[0,.5,1].map((t,i)=>{const yy=H-pb-t*(H-pt-pb);return <g key={i}><line x1={pl} y1={yy} x2={W-pr} y2={yy} stroke="#EEE6D4"/><text x={pl-6} y={yy+3} textAnchor="end" fontFamily="IBM Plex Mono" fontSize="9" fill="#9aa6a0">{fmt(max*t,1)}</text></g>;})}
+    {bars.map((b,i)=>{const cx=pl+slot*i+slot/2;const y=Y(b.value);return <g key={i}>
+      <rect x={cx-bw/2} y={y} width={bw} height={(H-pb)-y} rx="4" fill={b.color||"#0E8C93"}/>
+      <text x={cx} y={y-5} textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="9.5" fontWeight="700" fill="#33505a">{fmt(b.value,1)}</text>
+      <text x={cx} y={H-pb+13} textAnchor="middle" fontFamily="Inter" fontSize="9.5" fill="#5C7178">{b.label}</text>
+      {b.label2 && <text x={cx} y={H-pb+24} textAnchor="middle" fontFamily="Inter" fontSize="9" fill="#9aa6a0">{b.label2}</text>}
+    </g>;})}
+  </svg>;
+}
+function Donut({pct,center,label}){
+  const r=46,sw=12,c=2*Math.PI*r,off=c*(1-Math.min(pct,100)/100);
+  return <svg viewBox="0 0 140 140" style={{width:"100%",height:"auto",maxHeight:190}}>
+    <circle cx="70" cy="70" r={r} fill="none" stroke="#EEE6D4" strokeWidth={sw}/>
+    <circle cx="70" cy="70" r={r} fill="none" stroke="#F2A20C" strokeWidth={sw} strokeLinecap="round"
+      strokeDasharray={c} strokeDashoffset={off} transform="rotate(-90 70 70)"/>
+    <text x="70" y="66" textAnchor="middle" fontFamily="Sora" fontSize="26" fontWeight="700" fill="#122A33">{center}</text>
+    <text x="70" y="86" textAnchor="middle" fontFamily="Inter" fontSize="10" fill="#5C7178">{label}</text>
+  </svg>;
+}
+
+function HeroArt(){
+  return (<svg className="heroart" viewBox="0 0 360 230" aria-hidden="true">
+    <g className="sunc"><circle cx="300" cy="44" r="20" fill="#F2A20C"/>
+      {[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return <line key={a} x1={300+Math.cos(r)*27} y1={44+Math.sin(r)*27} x2={300+Math.cos(r)*34} y2={44+Math.sin(r)*34} stroke="#F2A20C" strokeWidth="3" strokeLinecap="round"/>;})}</g>
+    <rect x="70" y="150" width="220" height="44" rx="10" fill="#fff" stroke="#E7DDC8"/>
+    <rect x="92" y="120" width="176" height="40" rx="9" fill="#0E8C93"/>
+    <text x="180" y="145" textAnchor="middle" fill="#bfeae8" fontFamily="IBM Plex Mono" fontSize="12">MOF-303</text>
+    <circle cx="110" cy="196" r="9" fill="#1B3A45"/><circle cx="250" cy="196" r="9" fill="#1B3A45"/>
+    {[0,1,2].map(i=>[0,1,2,3,4].map(j=>(<rect key={i+"-"+j} x={108+j*30} y={126+i*9} width="6" height="6" rx="1" fill="#16B6BE" opacity={(i+j)%2?0.5:0.85}/>)))}
+    {[120,150,180,210,240].map((x,i)=>(<circle key={x} className="hum" style={{animationDelay:(i*0.5)+"s"}} cx={x} cy="118" r="3" fill="#3E7CA6"/>))}
+    {[170,180,190].map((x,i)=>(<path key={x} className="dropp" style={{animationDelay:(i*0.7)+"s"}} d={`M${x} 96 q4 5 0 9 q-4 -4 0 -9z`} fill="#16B6BE"/>))}
+    <g transform="translate(300,120)"><rect x="-18" y="0" width="36" height="46" rx="6" fill="#fff" stroke="#0E8C93" strokeWidth="2"/>
+      <rect x="-15" y="43" width="30" height="0" fill="#16B6BE" opacity=".85" style={{animation:"fillj 6.4s ease-in-out infinite",transformBox:"fill-box",transformOrigin:"bottom"}}/></g>
+  </svg>);
+}
+
+function scrollTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});}
+
+function Nav(){
+  const [open,setOpen]=useState(false); const go=id=>{setOpen(false);scrollTo(id);};
+  return (<nav className="nav"><div className="container nav-in">
+    <div className="brand"><span className="mk"><Icon name="drop" size={20}/></span><span><b>Rosa</b></span></div>
+    <div className="nlinks">
+      <a onClick={()=>go("probleme")}>Le défi</a><a onClick={()=>go("solution")}>Solution</a>
+      <a onClick={()=>go("cycle")}>Le cycle</a><a onClick={()=>go("labo")}>Laboratoire</a>
+      <a onClick={()=>go("dimensionner")}>Dimensionner</a><a onClick={()=>go("impact")}>Impact</a>
+      <button className="ncta" onClick={()=>go("labo")}>Lancer le labo</button>
+    </div>
+    <button className="burger" onClick={()=>setOpen(o=>!o)} aria-label="Menu"><Icon name="menu" size={24}/></button>
+  </div>{open && <div className="mob">
+    <a onClick={()=>go("probleme")}>Le défi</a><a onClick={()=>go("solution")}>Solution</a>
+    <a onClick={()=>go("cycle")}>Le cycle</a><a onClick={()=>go("labo")}>Laboratoire</a>
+    <a onClick={()=>go("dimensionner")}>Dimensionner</a><a onClick={()=>go("impact")}>Impact</a>
+  </div>}</nav>);
+}
+
+function Hero(){
+  return (<header className="hero"><div className="container hero-in">
+    <span className="hbadge"><Icon name="drop" size={13}/> Eau atmosphérique solaire · Sahel · prototype</span>
+    <h1>De l'air à l'eau potable, par le <b>soleil</b>.</h1>
+    <p className="hsub">Rosa capte l'humidité de l'air avec un sorbant <em>MOF-303</em>, puis libère et condense l'eau par énergie solaire. Manipulez le dispositif et analysez ses performances dans le laboratoire interactif.</p>
+    <div className="hctas">
+      <button className="btn btn-eau" onClick={()=>scrollTo("labo")}>Manipuler le dispositif <Icon name="chev" size={18}/></button>
+      <button className="btn btn-ghost" onClick={()=>scrollTo("cycle")}>Comprendre le cycle</button>
+    </div>
+    <HeroArt/>
+  </div></header>);
+}
+
+function Stats(){
+  const it=[{n:<span>32<small> L/j</small></span>,l:"eau produite par unité"},{n:"15",l:"personnes par unité"},
+    {n:<span>285<small> kg</small></span>,l:"unité mobile, tractable"},{n:<span>3,19<small> %</small></span>,l:"rendement exergétique global"}];
+  return (<section className="stats"><div className="container"><div className="stats-g">
+    {it.map((x,i)=><div className="stat" key={i}><div className="n">{x.n}</div><div className="l">{x.l}</div></div>)}</div></div></section>);
+}
+
+function Problem(){
+  const c=[{ic:"sea",bg:"var(--ciel-soft)",fg:"var(--ciel)",t:"Ni mer, ni dessalement",d:"Le dessalement n'a de sens que sur la côte. Le nord du Bénin est enclavé."},
+    {ic:"well",bg:"var(--soleil-soft)",fg:"var(--soleil-deep)",t:"Nappes rares et profondes",d:"Forages coûteux, débits incertains, eau parfois impropre."},
+    {ic:"sun",bg:"var(--eau-soft)",fg:"var(--eau)",t:"Mais du soleil et de l'air",d:"L'air contient toujours de la vapeur d'eau, et l'ensoleillement sahélien est abondant."}];
+  return (<section className="section sand" id="probleme"><div className="container">
+    <p className="eyebrow">Le défi</p><div className="shead"><h2>De l'eau là où les solutions classiques n'arrivent pas</h2>
+    <p>Deux ressources restent toujours présentes dans le Sahel intérieur : l'air humide et le soleil.</p></div>
+    <div className="pg">{c.map((x,i)=><div className="pc" key={i}><div className="ic" style={{background:x.bg,color:x.fg}}><Icon name={x.ic}/></div><h3>{x.t}</h3><p>{x.d}</p></div>)}</div>
+  </div></section>);
+}
+
+function Features(){
+  const f=[{ic:"mol",bg:"var(--eau-soft)",fg:"var(--eau)",t:"Sorption MOF-303",d:"Adsorbant à base d'aluminium, forte capacité de captation, régénération à basse température (~65 °C)."},
+    {ic:"sun",bg:"var(--soleil-soft)",fg:"var(--soleil-deep)",t:"Régénération solaire",d:"La chaleur solaire libère l'eau du sorbant, sans combustible ni réseau."},
+    {ic:"drop",bg:"var(--ciel-soft)",fg:"var(--ciel)",t:"Eau potable",d:"Vapeur condensée, puis reminéralisée et désinfectée pour la boisson."},
+    {ic:"truck",bg:"#EDE7DA",fg:"var(--nuit)",t:"Mobile et autonome",d:"Sur remorque de 285 kg, déployable au plus près des communautés."}];
+  return (<section className="section" id="solution"><div className="container">
+    <p className="eyebrow">La solution</p><div className="shead"><h2>Une unité solaire qui fabrique l'eau sur place</h2><p>Capter, régénérer, potabiliser, déployer.</p></div>
+    <div className="fg">{f.map((x,i)=><div className="fc" key={i}><span className="fi" style={{background:x.bg,color:x.fg}}><Icon name={x.ic} size={24}/></span><div><h3>{x.t}</h3><p>{x.d}</p></div></div>)}</div>
+  </div></section>);
+}
+
+function Cycle(){
+  const s=[{cls:"night",ic:"moon",t:"Nuit — captation",d:"L'air frais et humide traverse le MOF-303, qui piège la vapeur d'eau."},
+    {cls:"sun",ic:"sun",t:"Jour — chauffage",d:"Le soleil chauffe le sorbant et amorce la libération de l'eau."},
+    {cls:"vap",ic:"vapor",t:"Désorption",d:"Le MOF relâche la vapeur, concentrée, prête à condenser."},
+    {cls:"water",ic:"drop",t:"Condensation",d:"La vapeur devient eau liquide, puis reminéralisée."}];
+  return (<section className="section sand" id="cycle"><div className="container">
+    <p className="eyebrow">Le procédé</p><div className="shead"><h2>Le cycle sorption-régénération, jour et nuit</h2><p>La fraîcheur de la nuit capte l'eau, la chaleur du jour la restitue.</p></div>
+    <div className="cyc">{s.map((x,i)=><div className={"step "+x.cls} key={i}><div className="num">0{i+1}</div><div className="si"><Icon name={x.ic} size={22}/></div><h3>{x.t}</h3><p>{x.d}</p></div>)}</div>
+  </div></section>);
+}
+
+/* ============ LABORATOIRE ============ */
+const SLIDERS=[
+  {key:"T",nm:"Température de l'air",min:15,max:45,step:1,unit:" °C"},
+  {key:"RH",nm:"Humidité relative",min:10,max:95,step:1,unit:" %"},
+  {key:"irr",nm:"Ensoleillement",min:4,max:7,step:0.1,unit:" kWh/m²/j"},
+  {key:"mof",nm:"Masse de sorbant MOF-303",min:20,max:120,step:1,unit:" kg"},
+  {key:"cycles",nm:"Cycles par jour",min:1,max:4,step:1,unit:"×"},
+  {key:"tregen",nm:"Température de régénération",min:55,max:95,step:1,unit:" °C"},
+];
+const PRESETS=[
+  {name:"Référence",p:{...REF}},
+  {name:"Saison sèche (Harmattan)",p:{T:34,RH:22,irr:6.6,mof:50,cycles:2,tregen:65}},
+  {name:"Saison humide",p:{T:27,RH:80,irr:4.8,mof:50,cycles:2,tregen:65}},
+];
+const MONTHS=[["Jan",25],["Fév",25],["Mar",35],["Avr",50],["Mai",65],["Jun",75],["Jul",80],["Aoû",82],["Sep",80],["Oct",70],["Nov",45],["Déc",30]];
+
+function Lab(){
+  const [p,setP]=useState({...REF});
+  const [preset,setPreset]=useState("Référence");
+  const set=(k,v)=>{setP(s=>({...s,[k]:v}));setPreset(null);};
+  const applyPreset=pr=>{setP({...pr.p});setPreset(pr.name);};
+  const r=model(p);
+  const curve=[];for(let rh=5;rh<=95;rh+=5)curve.push({x:rh,y:model({...p,RH:rh}).y});
+  const monthly=MONTHS.map(([m,rh])=>({label:m,value:model({...p,RH:rh}).y}));
+
+  return (<section className="section" id="labo"><div className="container">
+    <p className="eyebrow">Laboratoire interactif</p>
+    <div className="shead"><h2>Manipulez le dispositif, analysez ses performances</h2>
+    <p>Réglez les conditions et la configuration : production, énergie, solaire et coût se recalculent en direct.</p></div>
+
+    <div className="lab-top">
+      <div className="panel">
+        <div className="presets">{PRESETS.map(pr=><button key={pr.name} className={"preset"+(preset===pr.name?" on":"")} onClick={()=>applyPreset(pr)}>{pr.name}</button>)}</div>
+        {SLIDERS.map(s=><div className="sl" key={s.key}>
+          <div className="top"><span className="nm">{s.nm}</span><span className="vv">{s.step<1?p[s.key].toFixed(1):p[s.key]}{s.unit}</span></div>
+          <input type="range" min={s.min} max={s.max} step={s.step} value={p[s.key]} onChange={e=>set(s.key,+e.target.value)}/>
+        </div>)}
+        <button className="reset" onClick={()=>applyPreset(PRESETS[0])}>Réinitialiser</button>
+      </div>
+
+      <div>
+        <div className="mgrid">
+          <div className="m hi"><div className="ml">Production d'eau</div><div className="mv">{fmt(r.y,1)} <small>L/jour</small></div></div>
+          <div className="m"><div className="ml">Personnes desservies</div><div className="mv">{fmt(r.people)} <small>pers.</small></div></div>
+          <div className="m"><div className="ml">Humidité absolue</div><div className="mv">{fmt(r.ah,1)} <small>g/m³</small></div></div>
+          <div className="m"><div className="ml">Captation sorbant</div><div className="mv">{fmt(r.u*1000)} <small>g/kg</small></div></div>
+          <div className="m sun"><div className="ml">Énergie requise / jour</div><div className="mv">{fmt(r.e_tot,1)} <small>kWh</small></div></div>
+          <div className="m"><div className="ml">Surface capteur solaire</div><div className="mv">{fmt(r.coll,1)} <small>m²</small></div></div>
+          <div className="m"><div className="ml">Champ PV</div><div className="mv">{fmt(r.pv,2)} <small>kWc</small></div></div>
+          <div className="m"><div className="ml">Coût de l'eau</div><div className="mv">{fmt(r.cost*C.USD_FCFA)} <small>FCFA/L</small></div></div>
+        </div>
+
+        <div className="charts">
+          <div className="chart"><h4>Production vs humidité</h4><p className="csub">Courbe caractéristique — point orange = réglage actuel</p>
+            <LineChart data={curve} cur={{x:p.RH,y:r.y}} unit=" L"/></div>
+          <div className="chart"><h4>Énergie quotidienne</h4><p className="csub">Répartition de la demande (kWh/jour)</p>
+            <BarChart bars={[{label:"Désorption",value:r.e_des,color:"#0E8C93"},{label:"Chauffage",value:r.e_sens,color:"#3E7CA6"},{label:"Électrique",value:r.e_el,color:"#F2A20C"}]}/></div>
+          <div className="chart"><h4>Bilan solaire</h4><p className="csub">Énergie requise vs capacité du capteur (kWh/j)</p>
+            <BarChart bars={[{label:"Requise",value:r.solreq,color:"#C97E00"},{label:"Disponible",value:r.soldispo,color:"#16B6BE"}]}/></div>
+          <div className="chart"><h4>Rendement exergétique</h4><p className="csub">Valeur globale selon l'analyse exergétique</p>
+            <Donut pct={C.EXERGIE} center="3,19 %" label="exergie globale"/></div>
+        </div>
+      </div>
+    </div>
+    <p className="lab-note">Modèle d'ingénierie simplifié, calibré sur l'unité de référence (psychrométrie, isotherme MOF-303, bilan thermique). Les valeurs sont des estimations destinées à la démonstration ; le dimensionnement détaillé figure dans l'étude technique.</p>
+  </div></section>);
+}
+
+/* ============ ANALYSE SAISONNIÈRE ============ */
+function Saison(){
+  const [mof,setMof]=useState(50),[cycles,setCycles]=useState(2);
+  const monthly=MONTHS.map(([m,rh])=>({label:m,value:model({...REF,mof,cycles,RH:rh}).y}));
+  const moy=monthly.reduce((a,b)=>a+b.value,0)/12;
+  return (<section className="section dark"><div className="container">
+    <p className="eyebrow">Analyse saisonnière</p>
+    <div className="shead"><h2>Production au fil de l'année</h2><p>Le nord du Bénin alterne saison sèche (Harmattan) et saison des pluies : la production suit l'humidité de l'air.</p></div>
+    <div className="chart" style={{background:"#fff",maxWidth:880,margin:"0 auto"}}>
+      <h4>Production mensuelle estimée — moyenne {fmt(moy,1)} L/jour</h4>
+      <p className="csub">{mof} kg de sorbant · {cycles} cycles/jour</p>
+      <BarChart bars={monthly} unit=" L"/>
+      <div style={{display:"flex",gap:18,flexWrap:"wrap",marginTop:10}}>
+        <div style={{flex:1,minWidth:200}}><div style={{fontSize:12,color:"#5C7178",fontWeight:600}}>Sorbant : {mof} kg</div><input type="range" min="20" max="120" value={mof} onChange={e=>setMof(+e.target.value)} style={{width:"100%",accentColor:"#0E8C93"}}/></div>
+        <div style={{flex:1,minWidth:200}}><div style={{fontSize:12,color:"#5C7178",fontWeight:600}}>Cycles/jour : {cycles}</div><input type="range" min="1" max="4" value={cycles} onChange={e=>setCycles(+e.target.value)} style={{width:"100%",accentColor:"#0E8C93"}}/></div>
+      </div>
+    </div>
+  </div></section>);
+}
+
+/* ============ DIMENSIONNEMENT COMMUNAUTÉ ============ */
+function Calculator(){
+  const [people,setPeople]=useState(60),[lpp,setLpp]=useState(2.1);
+  const need=Math.round(people*lpp), modules=Math.max(1,Math.ceil(need/REF_NOMINAL)), cap=modules*REF_NOMINAL;
+  const mass=modules*285, capexUsd=modules*C.CAPEX, capexFcfa=capexUsd*C.USD_FCFA;
+  return (<section className="section sand" id="dimensionner"><div className="container">
+    <p className="eyebrow">Dimensionnement</p>
+    <div className="shead"><h2>Combien d'unités pour votre communauté ?</h2><p>À conditions nominales (32 L/jour par unité).</p></div>
+    <div className="calc">
+      <div>
+        <div style={{fontWeight:600,fontSize:14,margin:"6px 0 4px"}}>Personnes à desservir : <span style={{fontFamily:"var(--mono)",color:"var(--eau)"}}>{people}</span></div>
+        <input type="range" min="10" max="300" value={people} onChange={e=>setPeople(+e.target.value)} style={{width:"100%",accentColor:"var(--eau)"}}/>
+        <div style={{fontWeight:600,fontSize:14,margin:"16px 0 4px"}}>Eau / personne / jour : <span style={{fontFamily:"var(--mono)",color:"var(--eau)"}}>{lpp.toFixed(1)} L</span></div>
+        <input type="range" min="2" max="6" step="0.1" value={lpp} onChange={e=>setLpp(+e.target.value)} style={{width:"100%",accentColor:"var(--eau)"}}/>
+        <p style={{fontSize:12,color:"var(--muted)",marginTop:8}}>≈ 2 L/jour pour la boisson ; davantage avec la cuisine et l'hygiène.</p>
+      </div>
+      <div className="outg">
+        <div className="m hi"><div className="ml">Besoin en eau</div><div className="mv">{fmt(need)} <small>L/j</small></div></div>
+        <div className="m"><div className="ml">Unités Rosa</div><div className="mv">{modules} <small>×</small></div></div>
+        <div className="m"><div className="ml">Capacité installée</div><div className="mv">{fmt(cap)} <small>L/j</small></div></div>
+        <div className="m"><div className="ml">Masse totale</div><div className="mv">{fmt(mass)} <small>kg</small></div></div>
+        <div className="m"><div className="ml">Investissement</div><div className="mv">{fmt(capexFcfa/1e6,1)} <small>M FCFA</small></div></div>
+        <div className="m"><div className="ml">Amortissement</div><div className="mv">~2 <small>ans</small></div></div>
+      </div>
+    </div>
+  </div></section>);
+}
+const REF_NOMINAL=32;
+
+function Specs(){
+  const rows=[["Sorbant","MOF-303 (aluminium)"],["Régénération","≈ 65 °C"],["Production","32 L / jour"],["Bénéficiaires","≈ 15 personnes"],
+    ["Masse (remorque)","285 kg"],["Rendement exergétique global","3,19 %"],["Investissement (CAPEX)","≈ 9 833 USD"],
+    ["Coût de l'eau","≈ 0,16 USD / L"],["Amortissement","≈ 2 ans"],["Énergie","100 % solaire, autonome"],["Zone cible","Sahel — nord du Bénin"]];
+  return (<section className="section"><div className="container">
+    <p className="eyebrow">Fiche technique</p><div className="shead"><h2>Unité de référence</h2><p>Issues de l'étude technique : matériau, bilans énergétique et exergétique, coûts.</p></div>
+    <div className="specs">{rows.map((r,i)=><div className="srow" key={i}><span className="k">{r[0]}</span><span className="val">{r[1]}</span></div>)}</div>
+  </div></section>);
+}
+
+function Impact(){
+  const v=[{ic:"drop",bg:"var(--eau-soft)",fg:"var(--eau)",t:"Accès à l'eau",d:"De l'eau potable produite sur place, sans nappe ni réseau."},
+    {ic:"heart",bg:"#FBE1DA",fg:"#C0492E",t:"Santé",d:"Une eau désinfectée réduit les maladies hydriques."},
+    {ic:"users",bg:"var(--soleil-soft)",fg:"var(--soleil-deep)",t:"Temps libéré",d:"Moins de longues marches pour l'eau, surtout pour les femmes et les enfants."},
+    {ic:"leaf",bg:"#E3F0E4",fg:"#2E7D4F",t:"Résilience climatique",d:"Une source qui ne dépend ni des pluies ni du réseau — 100 % solaire."}];
+  return (<section className="section sand" id="impact"><div className="container">
+    <p className="eyebrow">L'impact</p><div className="shead"><h2>De l'eau, de la santé, du temps</h2><p>Une autonomie hydrique durable pour les communautés du Sahel.</p></div>
+    <div className="ig">{v.map((x,i)=><div className="iv" key={i}><div className="ii" style={{background:x.bg,color:x.fg}}><Icon name={x.ic} size={20}/></div><h3>{x.t}</h3><p>{x.d}</p></div>)}</div>
+  </div></section>);
+}
+
+function CTA(){
+  return (<section className="cta"><div className="container">
+    <h2>Apportons l'eau là où elle manque</h2>
+    <p>ONG, collectivité, partenaire ou bailleur — soutenez le déploiement de Rosa dans le nord du Bénin.</p>
+    <div className="cta-b"><button className="btn btn-white" onClick={()=>scrollTo("labo")}>Manipuler le dispositif</button>
+      <button className="btn btn-ghost" style={{color:"#fff",borderColor:"rgba(255,255,255,.35)"}} onClick={()=>scrollTo("impact")}>Voir l'impact</button></div>
+  </div></section>);
+}
+
+function Footer(){
+  return (<footer className="footer"><div className="container foot-in">
+    <div className="brand"><span className="mk"><Icon name="drop" size={20}/></span><span style={{color:"#fff"}}><b style={{color:"var(--eau-bright)"}}>Rosa</b></span></div>
+    <p className="foot-note">Générateur d'eau atmosphérique solaire (MOF-303). Modèle simplifié à but de démonstration.</p>
+  </div></footer>);
+}
+
+function App(){return (<div><Nav/><Hero/><Stats/><Problem/><Features/><Cycle/><Lab/><Saison/><Calculator/><Specs/><Impact/><CTA/><Footer/></div>);}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
